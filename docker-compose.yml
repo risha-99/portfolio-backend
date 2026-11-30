@@ -9,4 +9,6 @@ services:
       - ./.env
     environment:
       - PORT=4000
+    volumes:
+      - ./uploads:/app/uploads
     restart: unless-stopped

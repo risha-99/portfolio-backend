@@ -2,10 +2,12 @@ const express = require("express");
 const Project = require("../models/Project");
 const TechStack = require("../models/TechStack");
 const { requireAuth, requireAdmin } = require("../middleware/auth");
+const adminContentRoutes = require("./adminContent");
 
 const router = express.Router();
 
 router.use(requireAuth, requireAdmin);
+router.use(adminContentRoutes);
 
 function normalizeTechList(value) {
   if (Array.isArray(value)) {

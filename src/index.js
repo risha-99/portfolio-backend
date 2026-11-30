@@ -1,31 +1,41 @@
 require("dotenv").config();
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
 const authRoutes = require("./routes/auth");
 const adminRoutes = require("./routes/admin");
 const projectRoutes = require("./routes/projects");
+const siteRoutes = require("./routes/site");
 const { seedAdminPortal } = require("./seed");
+const { ensureUploadDirs, UPLOAD_ROOT } = require("./lib/uploads");
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:3000")
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+const allowedOrigins = new Set(
+  (process.env.CORS_ORIGIN || "http://localhost:3000")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/$/, ""))
+    .filter(Boolean)
+);
+
+// Always allow local Next.js dev, even if CORS_ORIGIN is production-only on the server
+allowedOrigins.add("http://localhost:3000");
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins.has(origin)) {
         return callback(null, true);
       }
-      return callback(new Error("Not allowed by CORS"));
+      return callback(null, false);
     },
   })
 );
 app.use(express.json());
+ensureUploadDirs();
+app.use("/uploads", express.static(UPLOAD_ROOT));
 
 app.get("/health", (_req, res) => {
   res.status(200).json({
@@ -45,6 +55,7 @@ app.get("/test", (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/projects", projectRoutes);
+app.use("/api", siteRoutes);
 
 async function start() {
   try {

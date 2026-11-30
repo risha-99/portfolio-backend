@@ -7,6 +7,7 @@ RUN npm ci --omit=dev && npm install -g pm2
 
 COPY src ./src
 COPY ecosystem.config.cjs ./
+RUN mkdir -p uploads/achievements
 
 ENV NODE_ENV=production
 ENV PORT=4000
