@@ -50,3 +50,16 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository }}:latest
             ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+
+  deploy:
+    name: Deploy to server
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, ARM64]
+
+    steps:
+      - name: Pull latest Docker image and restart backend
+        run: |
+          cd /home/richu/app/portfolio-backend
+          sudo -n docker compose pull backend
+          sudo -n docker compose up -d
